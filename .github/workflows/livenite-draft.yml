@@ -1,0 +1,80 @@
+name: Prepare LiveNite draft
+on:
+  push:
+    branches: [main]
+    paths: ['LiveNite.update.zip']
+permissions: {}
+jobs:
+  draft:
+    if: github.repository == 'Bin2hellnbak/LiveNite'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Rebuild and verify the release files
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/LiveNite.update.zip" -OutFile LiveNite.update.zip
+          $zstd='zstd'
+          $ErrorActionPreference='Stop'
+          $package='LiveNite.update.zip'
+          $setup='LiveNite-win-Setup.exe'
+          $index='releases.win.json'
+          function Check-Hash($file,$sha){
+              if($sha -notmatch '^[0-9A-Fa-f]{64}$' -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $sha){throw "Checksum failed for $file"}
+          }
+          function Read-Part($zip,$name,$limit){
+              $entry=$zip.GetEntry($name)
+              if(!$entry -or $entry.Length -gt $limit){throw "Missing or oversized $name"}
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Join-Path $pwd $name))
+          }
+          $zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $pwd $package))
+          try{
+              Read-Part $zip 'recipe.json' 4096
+              Read-Part $zip 'setup.zst' 256MB
+              Read-Part $zip $index 65536
+              $recipe=Get-Content recipe.json -Raw | ConvertFrom-Json
+              $v=$recipe.version
+              $base=$recipe.base
+              if($base -cnotmatch '^\d+\.\d+\.\d+\z' -or $v -cnotmatch '^\d+\.\d+\.\d+(-beta\.\d+)?\z' -or [version]($v.Split('-')[0]) -le [version]$base){throw 'Invalid release versions'}
+              $full="LiveNite-$v-full.nupkg"
+              $delta="LiveNite-$v-delta.nupkg"
+              Read-Part $zip $delta 256MB
+          }finally{$zip.Dispose()}
+          $assets=(Get-Content $index -Raw|ConvertFrom-Json).Assets
+          $f=@($assets|Where-Object Type -eq 'Full')
+          $d=@($assets|Where-Object Type -eq 'Delta')
+          if($assets.Count -ne 2 -or $f.Count -ne 1 -or $d.Count -ne 1 -or $f[0].FileName -cne $full -or $d[0].FileName -cne $delta){throw 'Invalid release index'}
+          foreach($a in $assets){if($a.PackageId -cne 'LiveNite' -or $a.Version -cne $v){throw 'Wrong package identity'}}
+          Check-Hash $delta $d[0].SHA256
+          if(!(Test-Path base.exe)){
+              Invoke-WebRequest -UseBasicParsing "https://github.com/Bin2hellnbak/LiveNite/releases/download/v$base/$setup" -OutFile base.exe
+          }
+          Check-Hash base.exe $recipe.baseHash
+          & $zstd -q -d --long=29 --patch-from=base.exe setup.zst -o $setup
+          if($LASTEXITCODE){throw 'Installer reconstruction failed'}
+          Check-Hash $setup $recipe.setupHash
+          $stream=[IO.File]::OpenRead((Join-Path $pwd $setup))
+          try{
+              $size=[long]$f[0].Size
+              if($size -le 0 -or $size -ge $stream.Length){throw 'Bad package length'}
+              $stream.Position=$stream.Length-$size
+              $dest=[IO.File]::Create((Join-Path $pwd $full))
+              try{$stream.CopyTo($dest)}finally{$dest.Dispose()}
+          }finally{$stream.Dispose()}
+          Check-Hash $full $f[0].SHA256
+          Write-Host "Verified installer, full package and delta for $v"
+          "version=$v" >> $env:GITHUB_OUTPUT
+        id: rebuild
+      - name: Create draft for owner review
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.rebuild.outputs.version }}
+        run: |
+          $v=$env:VERSION
+          $options=@()
+          if($v.Contains('-beta.')){ $options+='--prerelease' }
+          gh release create "v$v" "LiveNite-win-Setup.exe" "LiveNite-$v-full.nupkg" "LiveNite-$v-delta.nupkg" "releases.win.json" --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --draft --title "LiveNite $v" --notes "Install from Diagnostics > Check for updates, or download LiveNite-win-Setup.exe for Windows x64." @options
+          if($LASTEXITCODE){throw 'Could not create draft. Check whether this version already exists.'}
