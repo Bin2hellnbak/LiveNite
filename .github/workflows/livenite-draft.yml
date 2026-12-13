@@ -37,7 +37,7 @@ jobs:
               $recipe=Get-Content recipe.json -Raw | ConvertFrom-Json
               $v=$recipe.version
               $base=$recipe.base
-              if($base -cnotmatch '^\d+\.\d+\.\d+\z' -or $v -cnotmatch '^\d+\.\d+\.\d+(-beta\.\d+)?\z' -or [version]($v.Split('-')[0]) -le [version]$base){throw 'Invalid release versions'}
+              if($base -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?\z' -or $v -cnotmatch '^\d+\.\d+\.\d+(-beta\.\d+)?\z' -or [version]($v.Split('-')[0]) -le [version]($base.Split('-')[0])){throw 'Invalid release versions'}
               $full="LiveNite-$v-full.nupkg"
               $delta="LiveNite-$v-delta.nupkg"
               Read-Part $zip $delta 256MB
