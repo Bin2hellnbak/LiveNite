@@ -1,0 +1,44 @@
+{
+  "identity": {
+    "version": "4.5",
+    "changelist": 4159770
+  },
+  "clientPath": "FortniteGame/Binaries/Win64/FortniteClient-Win64-Shipping.exe",
+  "files": [
+    {
+      "path": "FortniteGame/Binaries/Win64/FortniteClient-Win64-Shipping.exe",
+      "bytes": 90753936,
+      "sha256": "97643ca38813d29fc643df70dd2e8dd0ea0445357214416158d8fef02fb3c9d1"
+    },
+    {
+      "path": "FortniteGame/Content/Paks/pakchunk0-WindowsClient.pak",
+      "bytes": 4764097804,
+      "sha256": "249a2600ecd14b18be4e5d291fdead2d92c7f1902ef594688bc6f5317d3ae8f4"
+    },
+    {
+      "path": "FortniteGame/Content/Paks/pakchunk0_s1-WindowsClient.pak",
+      "bytes": 4301870322,
+      "sha256": "81cfab3b9c7e3bceecbd6bb3b357bca16836eee7415fbab1170e25e3f59490bf"
+    },
+    {
+      "path": "FortniteGame/Content/Paks/pakchunk0_s2-WindowsClient.pak",
+      "bytes": 4315206866,
+      "sha256": "8fe7f1e1dea682cb850c92cbbf7e330384399613a6db5dc4f5c4946958dc5c6a"
+    },
+    {
+      "path": "FortniteGame/Content/Paks/pakchunk0_s3-WindowsClient.pak",
+      "bytes": 4367365638,
+      "sha256": "8bd3b0e250619d4d77f585477ca4add79bf85260297079a260219f2d96e59e3c"
+    },
+    {
+      "path": "FortniteGame/Content/Paks/pakchunk0_s4-WindowsClient.pak",
+      "bytes": 1252689322,
+      "sha256": "a776751c4fa39718290c6f25a3fc369cc6f931210f1f5531a8df2d0fee4a6fae"
+    },
+    {
+      "path": "FortniteGame/Content/Paks/pakchunk1-WindowsClient.pak",
+      "bytes": 4234240870,
+      "sha256": "2eb91175787a2808410fe269db672d8bb845864bce963b70ba5314d983130e8c"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/LiveNite.Core/LiveNite.Core.csproj" />
+  <Project Path="src/LiveNite/LiveNite.csproj" />
+  <Project Path="src/LiveNite.Backend/LiveNite.Backend.csproj" />
+  <Project Path="tests/LiveNite.Backend.Checks/LiveNite.Backend.Checks.csproj" />
+</Solution>

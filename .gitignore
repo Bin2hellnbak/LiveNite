@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+Data/
+publish/
+# Too big, rebuilt, or private
+Backups/
+tools/Releases/
+tools/ReleaseTools/Cache/
+tools/ReleaseTools/vpk/
+tools/HeadlessServer/Toolchain/
+tools/HeadlessServer/Out/
+tools/GameFiles/keys/
+tools/LoginServer/Out/
